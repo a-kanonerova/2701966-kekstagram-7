@@ -23,6 +23,9 @@ const createCommentId = () => {
   };
 };
 
+const isEscapeKey = (evt) => evt.key === 'Escape' || evt.key === 'Esc' || evt.keyCode === 27;
+
+export { isEscapeKey };
 export {createPhotoId};
 export {getRandomInteger};
 export {getRandomArrayElement};
