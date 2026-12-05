@@ -1,4 +1,6 @@
 import { isEscapeKey } from './util.js';
+import { resetScale} from './scale.js';
+import { resetEffects } from './effects.js';
 
 const uploadForm = document.querySelector('.img-upload__form');
 const uploadInput = uploadForm.querySelector('.img-upload__input');
@@ -56,15 +58,6 @@ function openUploadOverlay() {
   document.addEventListener('keydown', onDocumentKeydown);
 }
 
-function closeUploadOverlay() {
-  uploadOverlay.classList.add('hidden');
-  document.body.classList.remove('modal-open');
-  document.removeEventListener('keydown', onDocumentKeydown);
-
-  uploadForm.reset();
-  pristine.reset();
-}
-
 uploadInput.addEventListener('change', () => {
   openUploadOverlay();
 });
@@ -88,3 +81,16 @@ uploadForm.addEventListener('submit', (evt) => {
     evt.preventDefault();
   }
 });
+
+function closeUploadOverlay() {
+  uploadOverlay.classList.add('hidden');
+  document.body.classList.remove('modal-open');
+  document.removeEventListener('keydown', onDocumentKeydown);
+
+  uploadForm.reset();
+  pristine.reset();
+
+  // Сброс визуальных эффектов и масштаба
+  resetScale();
+  resetEffects();
+}
