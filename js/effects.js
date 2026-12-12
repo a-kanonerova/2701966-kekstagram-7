@@ -105,6 +105,7 @@ effectsList.addEventListener('change', (evt) => {
   if (currentEffect === 'none') {
     effectLevel.classList.add('hidden');
     imgUploadPreview.style.filter = 'none';
+    effectLevelValue.value = '';
     return;
   }
 

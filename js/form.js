@@ -2,11 +2,14 @@
 import { isEscapeKey } from './util.js';
 import { resetScale } from './scale.js';
 import { resetEffects } from './effects.js';
+import { sendData } from './api.js';
+import { showSuccessMessage, showErrorMessage } from './messages.js';
 
 const uploadForm = document.querySelector('.img-upload__form');
 const uploadInput = uploadForm.querySelector('.img-upload__input');
 const uploadOverlay = uploadForm.querySelector('.img-upload__overlay');
 const uploadCancel = uploadForm.querySelector('.img-upload__cancel');
+const submitButton = uploadForm.querySelector('.img-upload__submit');
 
 const imgPreview = uploadForm.querySelector('.img-upload__preview img');
 const effectPreviews = uploadForm.querySelectorAll('.effects__preview');
@@ -17,6 +20,7 @@ const commentInput = uploadForm.querySelector('.text__description');
 const MAX_HASHTAGS = 5;
 const MAX_COMMENT_LENGTH = 140;
 
+// --- Инициализация Pristine ---
 const pristine = new Pristine(uploadForm, {
   classTo: 'img-upload__field-wrapper',
   errorClass: 'img-upload__field-wrapper--invalid',
@@ -77,6 +81,10 @@ uploadInput.addEventListener('change', () => {
       preview.style.backgroundImage = `url(${fileUrl})`;
     });
 
+    // Сбрасываем настройки, если пользователь выбрал другое фото, не закрывая окно
+    resetScale();
+    resetEffects();
+
     openUploadOverlay();
   }
 });
@@ -94,11 +102,35 @@ uploadCancel.addEventListener('click', () => {
   });
 });
 
-// Блокировка отправки при ошибках
+// --- ОТПРАВКА ФОРМЫ (AJAX) ---
 uploadForm.addEventListener('submit', (evt) => {
+  evt.preventDefault(); // Отменяем перезагрузку страницы всегда
+
+  // Если валидация не пройдена — прерываем отправку
   if (!pristine.validate()) {
-    evt.preventDefault();
+    return;
   }
+
+  // Блокируем кнопку на время запроса
+  submitButton.disabled = true;
+
+  // Собираем данные формы
+  const formData = new FormData(uploadForm);
+
+  sendData(formData)
+    .then(() => {
+      // Успешная отправка
+      closeUploadOverlay(); // Закрываем и сбрасываем форму
+      showSuccessMessage(); // Показываем сообщение
+    })
+    .catch(() => {
+      // Ошибка при отправке
+      showErrorMessage(); // Показываем сообщение
+    })
+    .finally(() => {
+      // Разблокируем кнопку в любом случае (успех или ошибка)
+      submitButton.disabled = false;
+    });
 });
 
 // --- СБРОС ФОРМЫ ПРИ ЗАКРЫТИИ ---

@@ -33,9 +33,12 @@ const createCommentElement = ({ avatar, name, message }) => {
 };
 
 const updateCommentCountText = () => {
-  if (commentCountBlock.firstChild && commentCountBlock.firstChild.nodeType === Node.TEXT_NODE) {
-    commentCountBlock.firstChild.textContent = `${renderedCommentsCount} из `;
+  const firstChild = commentCountBlock.firstChild;
+
+  if (firstChild && firstChild.nodeType === Node.TEXT_NODE) {
+    firstChild.textContent = `${renderedCommentsCount} из `;
   }
+
   commentsCount.textContent = currentComments.length;
 };
 
