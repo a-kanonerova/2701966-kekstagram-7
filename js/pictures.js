@@ -26,13 +26,19 @@ const createPictureElement = (picture) => {
 };
 
 const renderPictures = (pictures) => {
+  //очищаем контейнер от старых фотографий перед новой отрисовкой
+  const oldPictures = picturesContainer.querySelectorAll('.picture');
+  oldPictures.forEach((picture) => picture.remove());
+
+  //Создаем новые элементы
   const fragment = document.createDocumentFragment();
 
   pictures.forEach((picture) => {
     fragment.append(createPictureElement(picture));
   });
 
+  //добавляем их в контейнер
   picturesContainer.append(fragment);
 };
 
-export { renderPictures };
+export {renderPictures};
