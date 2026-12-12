@@ -1,3 +1,5 @@
+import noUiSlider from '../vendor/nouislider/nouislider.min.mjs';
+
 const imgUploadPreview = document.querySelector('.img-upload__preview img');
 const effectLevel = document.querySelector('.effect-level');
 const effectLevelValue = document.querySelector('.effect-level__value');
