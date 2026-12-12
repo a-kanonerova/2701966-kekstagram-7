@@ -1,11 +1,15 @@
+// js/form.js
 import { isEscapeKey } from './util.js';
-import { resetScale} from './scale.js';
+import { resetScale } from './scale.js';
 import { resetEffects } from './effects.js';
 
 const uploadForm = document.querySelector('.img-upload__form');
 const uploadInput = uploadForm.querySelector('.img-upload__input');
 const uploadOverlay = uploadForm.querySelector('.img-upload__overlay');
 const uploadCancel = uploadForm.querySelector('.img-upload__cancel');
+
+const imgPreview = uploadForm.querySelector('.img-upload__preview img');
+const effectPreviews = uploadForm.querySelectorAll('.effects__preview');
 
 const hashtagsInput = uploadForm.querySelector('.text__hashtags');
 const commentInput = uploadForm.querySelector('.text__description');
@@ -20,7 +24,7 @@ const pristine = new Pristine(uploadForm, {
   errorTextClass: 'img-upload__field-wrapper__error',
 });
 
-// Хэш-теги
+// --- Валидация хэш-тегов ---
 const getHashtags = (value) =>
   value.trim().toLowerCase().split(/\s+/).filter(Boolean);
 
@@ -39,12 +43,12 @@ pristine.addValidator(hashtagsInput, validateHashtagCount, 'Не больше 5 
 pristine.addValidator(hashtagsInput, validateHashtagFormat, 'Хэш-тег: # + до 20 символов (буквы, цифры)');
 pristine.addValidator(hashtagsInput, validateHashtagUnique, 'Хэш-теги не должны повторяться');
 
-// Комментарий
+// --- Валидация комментария ---
 const validateComment = (value) => value.length <= MAX_COMMENT_LENGTH;
 
 pristine.addValidator(commentInput, validateComment, 'Комментарий не длиннее 140 символов');
 
-// Открытие / закрытие
+// --- Открытие / закрытие ---
 function onDocumentKeydown(evt) {
   if (isEscapeKey(evt)) {
     evt.preventDefault();
@@ -58,8 +62,23 @@ function openUploadOverlay() {
   document.addEventListener('keydown', onDocumentKeydown);
 }
 
+// --- ЗАГРУЗКА ИЗОБРАЖЕНИЯ ---
 uploadInput.addEventListener('change', () => {
-  openUploadOverlay();
+  const file = uploadInput.files[0];
+
+  if (file) {
+    const fileUrl = URL.createObjectURL(file);
+
+    // Подставляем в главное окно предпросмотра
+    imgPreview.src = fileUrl;
+
+    // Подставляем в миниатюры эффектов
+    effectPreviews.forEach((preview) => {
+      preview.style.backgroundImage = `url(${fileUrl})`;
+    });
+
+    openUploadOverlay();
+  }
 });
 
 uploadCancel.addEventListener('click', () => {
@@ -82,15 +101,25 @@ uploadForm.addEventListener('submit', (evt) => {
   }
 });
 
+// --- СБРОС ФОРМЫ ПРИ ЗАКРЫТИИ ---
 function closeUploadOverlay() {
   uploadOverlay.classList.add('hidden');
   document.body.classList.remove('modal-open');
   document.removeEventListener('keydown', onDocumentKeydown);
 
+  // Сброс самой формы и валидации
   uploadForm.reset();
   pristine.reset();
 
   // Сброс визуальных эффектов и масштаба
   resetScale();
   resetEffects();
+
+  // Возвращаем тестовую картинку по умолчанию
+  imgPreview.src = 'img/upload-default-image.jpg';
+
+  // Очищаем фоны превью эффектов, чтобы вернулись стандартные из CSS
+  effectPreviews.forEach((preview) => {
+    preview.style.backgroundImage = '';
+  });
 }
